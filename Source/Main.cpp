@@ -3,6 +3,7 @@
 #include "Camera.h"
 #include "Sphere.h"
 #include "Scene.h"
+#include "Plane.h"
 
 #include <cstdlib>
 #include <memory>
@@ -53,19 +54,25 @@ int main(int argc, char* argv[])
         scene.AddObject(std::make_unique<Sphere>(
             glm::vec3{ 1, 0, -5 },
             1.0f,
-            glm::vec3{ 0, 1, 1 }
+            glm::vec3{ 0, 0, 1 }
         ));
 
         scene.AddObject(std::make_unique<Sphere>(
             glm::vec3{ -1, 0, -5 },
             1.0f,
-            glm::vec3{ 0, 1, 1 }
+            glm::vec3{ 0, 1, 0 }
         ));
 
         scene.AddObject(std::make_unique<Sphere>(
             glm::vec3{ 0, 0, -3 },
             0.5f,
-            glm::vec3{ 1, 0, 1 }
+            glm::vec3{ 1, 0, 0 }
+        ));
+
+        scene.AddObject(std::make_unique<Plane>(
+            glm::vec3{ 0, -1, 0, }, 
+            glm::vec3{ 0, 1, 0 }, 
+            glm::vec3{ 0, 1, 1 }
         ));
 
         scene.Render(framebuffer, camera);

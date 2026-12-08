@@ -14,8 +14,19 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera)
             // TODO: Generate a ray using the camera.
             Ray ray = camera.GetRay(uv);
 
+            HitRecord record;
+            bool hit = false;
+            float closestT = 1000.0f;
+            for (auto& object : m_objects)
+            {
+                if (object->Hit(ray, 0, closestT, record))
+                {
+                    closestT = record.t;
+                    hit = true;
+                }
+            }
             // TODO: Calculate the color returned by the ray.
-            glm::vec3 color = GetSkyColor(ray);
+            glm::vec3 color = (hit) ? record.color : GetSkyColor(ray);
 
             // TODO: Set the framebuffer pixel to the color.
             framebuffer.SetPixel(x, y, color);

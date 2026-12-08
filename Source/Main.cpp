@@ -50,6 +50,24 @@ int main(int argc, char* argv[])
         // Clear the framebuffer to black.
         framebuffer.Clear();
 
+        scene.AddObject(std::make_unique<Sphere>(
+            glm::vec3{ 1, 0, -5 },
+            1.0f,
+            glm::vec3{ 0, 1, 1 }
+        ));
+
+        scene.AddObject(std::make_unique<Sphere>(
+            glm::vec3{ -1, 0, -5 },
+            1.0f,
+            glm::vec3{ 0, 1, 1 }
+        ));
+
+        scene.AddObject(std::make_unique<Sphere>(
+            glm::vec3{ 0, 0, -3 },
+            0.5f,
+            glm::vec3{ 1, 0, 1 }
+        ));
+
         scene.Render(framebuffer, camera);
 
         // Upload the pixel data to the SDL texture.

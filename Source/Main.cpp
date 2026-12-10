@@ -25,9 +25,37 @@ int main(int argc, char* argv[])
 
     float aspectRatio = WIDTH / HEIGHT;
 
-    Camera camera(aspectRatio);
+    Camera camera(60.0f, aspectRatio);
+    camera.SetView(glm::vec3{ 0, 1, 3 }, glm::vec3{ 0, 0, 0 });
 
     Scene scene;
+    scene.SetSkyColor(glm::vec3{ 0.3f, 0.3f, 0.8f }, glm::vec3{ 0.0f, 0.0f, 0.3f });
+
+    scene.AddObject(std::make_unique<Sphere>(
+        glm::vec3{ 1, 0, -5 },
+        1.0f,
+        glm::vec3{ 0, 0, 1 }
+    ));
+
+    scene.AddObject(std::make_unique<Sphere>(
+        glm::vec3{ -1, 0, -5 },
+        1.0f,
+        glm::vec3{ 0, 1, 0 }
+    ));
+
+    scene.AddObject(std::make_unique<Sphere>(
+        glm::vec3{ 0, 0, -3 },
+        0.5f,
+        glm::vec3{ 1, 0, 0 }
+    ));
+
+    scene.AddObject(std::make_unique<Plane>(
+        glm::vec3{ 0, -1, 0, },
+        glm::vec3{ 0, 1, 0 },
+        glm::vec3{ 0, 1, 1 }
+    ));
+
+    scene.Render(framebuffer, camera, 100);
 
     bool quit = false;
 
@@ -47,35 +75,6 @@ int main(int argc, char* argv[])
 
         if (quit)
             break;
-
-        // Clear the framebuffer to black.
-        framebuffer.Clear();
-
-        scene.AddObject(std::make_unique<Sphere>(
-            glm::vec3{ 1, 0, -5 },
-            1.0f,
-            glm::vec3{ 0, 0, 1 }
-        ));
-
-        scene.AddObject(std::make_unique<Sphere>(
-            glm::vec3{ -1, 0, -5 },
-            1.0f,
-            glm::vec3{ 0, 1, 0 }
-        ));
-
-        scene.AddObject(std::make_unique<Sphere>(
-            glm::vec3{ 0, 0, -3 },
-            0.5f,
-            glm::vec3{ 1, 0, 0 }
-        ));
-
-        scene.AddObject(std::make_unique<Plane>(
-            glm::vec3{ 0, -1, 0, }, 
-            glm::vec3{ 0, 1, 0 }, 
-            glm::vec3{ 0, 1, 1 }
-        ));
-
-        scene.Render(framebuffer, camera);
 
         // Upload the pixel data to the SDL texture.
         framebuffer.Update();

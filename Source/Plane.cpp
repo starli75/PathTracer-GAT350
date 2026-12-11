@@ -10,6 +10,7 @@ bool Plane::Hit(const Ray& ray, float tMin, float tMax, HitRecord& hit) const
     hit.t = t;
     hit.point = ray.At(t);
     hit.normal = m_normal;
+    hit.material = m_material;
 
     return true;
 }

@@ -24,10 +24,10 @@ int main(int argc, char* argv[])
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
 
-    float aspectRatio = WIDTH / HEIGHT;
+    float aspectRatio = WIDTH / (float)HEIGHT;
 
     Camera camera(60.0f, aspectRatio);
-    camera.SetView(glm::vec3{ 0, 1, 3 }, glm::vec3{ 0, 0, 0 });
+    camera.SetView(glm::vec3{ 0, 0, 5 }, glm::vec3{ 0, 0, 0 });
 
     Scene scene;
     scene.SetSkyColor(glm::vec3{ 0.3f, 0.3f, 0.8f }, glm::vec3{ 0.0f, 0.0f, 0.3f });
@@ -45,7 +45,27 @@ int main(int argc, char* argv[])
     scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2, 0, -3 }, 1.0f, blue_material));
     scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0, -1, 0, }, glm::vec3{ 0, 1, 0 }, white_material));
 
-    scene.Render(framebuffer, camera, 1);
+    // create dielectric materials
+    auto glassMaterial = std::make_shared<Dielectric>(glm::vec3{ 1.0f, 1.0f, 2.0f }, 2.5f);
+    auto coloredGlassMaterial = std::make_shared<Dielectric>(glm::vec3{ 0.5f, 0.8f, 1.0f }, 1.3f);
+
+    // create emissive materials
+    auto whiteLightMaterial = std::make_shared<Emissive>(glm::vec3{ 1.0f, 1.0f, 1.0f }, 4.0f);
+    auto redLightMaterial = std::make_shared<Emissive>(glm::vec3{ 2.0f, 0.0f, 0.0f }, 3.0f);
+
+    // add dielectric objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -3.0f, 0.0f, -3.0f }, 2.0f, glassMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2.0f, 0.0f, 2.0f }, 1.5f, coloredGlassMaterial));
+
+    // add emissive objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 3.0f, -3.0f }, 1.5f, whiteLightMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 3.0f, 1.0f, -1.0f }, 1.0f, redLightMaterial));
+
+    // add ground plane
+    auto groundMaterial = std::make_shared<Lambertian>(glm::vec3{ 0.5f, 0.5f, 0.5f });
+    scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0.0f, -2.0f, 0.0f }, glm::vec3{ 0.0f, 1.0f, 0.0f }, groundMaterial));
+
+    scene.Render(framebuffer, camera, 100);
 
     bool quit = false;
 

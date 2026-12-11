@@ -1,23 +1,42 @@
 #include "Scene.h"
+#include "Object.h"
+#include "Framebuffer.h"
+#include "Camera.h"
+#include "Ray.h"
 #include "Random.h"
+#include "Material.h"
 
 #include <iostream>
 
-glm::vec3 Scene::Trace(const Ray& ray)
+glm::vec3 Scene::Trace(const Ray& ray, int depth)
 {
+    if (depth == 0) return { 0.0f, 0.0f, 0.0f };
+
+    // find the closest object intersected by this ray
     HitRecord record;
     bool hit = false;
-    float closestT = 1000.0f;
+    float closest = std::numeric_limits<float>::infinity();
     for (auto& object : m_objects)
     {
-        if (object->Hit(ray, 0.01f, closestT, record))
+        if (object->Hit(ray, 0.01f, closest, record))
         {
-            closestT = record.t;
+            closest = record.t;
             hit = true;
         }
     }
-    // TODO: Calculate the color returned by the ray.
-    return (hit) ? record.color : GetSkyColor(ray);
+
+    // get color from ray
+    if (hit)
+    {
+        glm::vec3 attenuation;
+        Ray scatter;
+        if (record.material->Scatter(ray, record, attenuation, scatter))
+            return attenuation * Trace(scatter, depth - 1);
+
+        return glm::vec3{ 0.0f, 0.0f, 0.0f };
+    }
+
+    return GetSkyColor(ray);
 }
 
 void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
@@ -47,15 +66,14 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
                 Ray ray = camera.GetRay(uv);
 
                 // Trace the ray and add its color to the pixel's accumulated color.
-                color += Trace(ray); // TODO: Replace with a call to Trace().
+                color += Trace(ray, 5); // TODO: Replace with a call to Trace().
             }
 
             // Average the accumulated sample colors.
-            glm::vec3 pixelColor = color; // TODO: Divide color by numSamples.
             color /= (float)numSamples;
 
             // Set the framebuffer pixel.
-            framebuffer.SetPixel(x, y, pixelColor);
+            framebuffer.SetPixel(x, y, color);
         }
         std::cout << "y" << y << std::endl;
     }
@@ -70,7 +88,7 @@ glm::vec3 Scene::GetSkyColor(const Ray& ray) const
 {
     // TODO: Normalize the ray direction.
     // TODO: Remap the vertical direction to a range of 0 to 1.
-    float t = (glm::normalize(ray.direction).y + 1) * 0.5;
+    float t = (glm::normalize(ray.direction).y + 1) * 0.5f;
 
     // TODO: Return the interpolated color.
     return glm::mix(m_skyBottom, m_skyTop, t);

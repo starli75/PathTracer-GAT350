@@ -4,14 +4,15 @@
 #include "Sphere.h"
 #include "Scene.h"
 #include "Plane.h"
+#include "Material.h"
 
 #include <cstdlib>
 #include <memory>
 
 int main(int argc, char* argv[])
 {
-    constexpr int WIDTH = 800;
-    constexpr int HEIGHT = 600;
+    constexpr int WIDTH = 1920;
+    constexpr int HEIGHT = 1024;
 
     Renderer renderer;
 
@@ -31,31 +32,20 @@ int main(int argc, char* argv[])
     Scene scene;
     scene.SetSkyColor(glm::vec3{ 0.3f, 0.3f, 0.8f }, glm::vec3{ 0.0f, 0.0f, 0.3f });
 
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 1, 0, -5 },
-        1.0f,
-        glm::vec3{ 0, 0, 1 }
-    ));
+    // create materials
+    std::shared_ptr<Material> red_material = std::make_shared<Lambertian>(glm::vec3{ 1, 0, 0 });
+    std::shared_ptr<Material> green_material = std::make_shared<Lambertian>(glm::vec3{ 0, 1, 0 });
+    std::shared_ptr<Material> blue_material = std::make_shared<Lambertian>(glm::vec3{ 0, 0, 1 });
+    std::shared_ptr<Material> metal_material = std::make_shared<Metal>(glm::vec3{ 1, 1, 1 }, 0.2f);
+    std::shared_ptr<Material> white_material = std::make_shared<Lambertian>(glm::vec3{ 1, 1, 1 });
 
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -1, 0, -5 },
-        1.0f,
-        glm::vec3{ 0, 1, 0 }
-    ));
+    // add scene objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0, 0, -5 }, 1.0f, metal_material));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -2, 0, -7 }, 2.0f, red_material));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2, 0, -3 }, 1.0f, blue_material));
+    scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0, -1, 0, }, glm::vec3{ 0, 1, 0 }, white_material));
 
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 0, 0, -3 },
-        0.5f,
-        glm::vec3{ 1, 0, 0 }
-    ));
-
-    scene.AddObject(std::make_unique<Plane>(
-        glm::vec3{ 0, -1, 0, },
-        glm::vec3{ 0, 1, 0 },
-        glm::vec3{ 0, 1, 1 }
-    ));
-
-    scene.Render(framebuffer, camera, 100);
+    scene.Render(framebuffer, camera, 1);
 
     bool quit = false;
 

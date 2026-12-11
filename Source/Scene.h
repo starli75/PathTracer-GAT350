@@ -1,14 +1,14 @@
 #pragma once
 #include "Object.h"
-#include <memory>
 #include "Framebuffer.h"
 #include "Camera.h"
+#include <memory>
 
 class Scene
 {
 public:
 	Scene() = default;
-	glm::vec3 Trace(const Ray& ray);
+	glm::vec3 Trace(const Ray& ray, int depth);
 
 	void Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples = 1);
 	void AddObject(std::unique_ptr<Object> object);
